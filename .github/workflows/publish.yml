@@ -6,7 +6,7 @@ on:
     paths-ignore:
       - data.json
   schedule:
-    - cron: "30 23 * * 1-5"
+    - cron: "30 22 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,3 @@ jobs:
       - name: Publish website
         id: deployment
         uses: actions/deploy-pages@v4
-
-
-
