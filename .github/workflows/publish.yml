@@ -7,6 +7,8 @@ on:
       - data.json
   schedule:
     - cron: "30 22 * * 1-5"
+    # Backup after US market close in both standard and daylight time.
+    - cron: "17 23 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -27,7 +29,13 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: python update_data.py
+      - name: Update stock data with retry
+        run: |
+          for attempt in 1 2 3; do
+            if python update_data.py; then exit 0; fi
+            if [ "$attempt" -lt 3 ]; then sleep 60; fi
+          done
+          exit 1
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
