@@ -10,6 +10,8 @@ on:
     # Backup after US market close in both standard and daylight time.
     - cron: "17 23 * * 1-5"
   workflow_dispatch:
+  issues:
+    types: [opened]
 
 permissions:
   contents: read
@@ -22,6 +24,10 @@ concurrency:
 
 jobs:
   publish:
+    if: >-
+      github.event_name != 'issues' ||
+      (github.event.issue.title == '[stock-dashboard] request refresh' &&
+      github.event.issue.author_association == 'OWNER')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
